@@ -36,6 +36,44 @@ StudyMuse is a Java desktop study assistant: a student uploads course materials,
   * UC-1: use-case diagram
   * SD-01 to SD-09: sequence diagrams
 
+
+## Stage 3 — Testing and agent validation
+
+Report: [stage3-report.pdf](stage3-report.pdf). KUMA evidence for the ten official Cases and the retests: [kuma/evidence](kuma/evidence).
+
+**Build and test (Windows; JDK 17+, Maven is downloaded by the wrapper):**
+
+```
+mvnw.cmd test        # JUnit test suite (src/test/java)
+mvnw.cmd package     # builds target\my-agent.jar (GUI/CLI and the --eval-session entry point)
+run.bat              # GUI      (run.bat cli  -> command line)
+```
+
+On macOS/Linux use `mvn test`, `mvn package` and `./run.sh`.
+
+**KUMA evaluation** (Docker Desktop running; PowerShell in the `kuma` folder):
+
+```
+copy ..\target\my-agent.jar my-agent.jar
+docker build -t java-agent-eval:course .
+$env:LLM_PROVIDER = 'gemini'
+$env:LLM_MODEL = 'gemini-3.5-flash-lite'
+$env:LLM_FALLBACK_MODELS = 'gemini-3.1-flash-lite,gemini-3.6-flash'
+$s = Read-Host 'Gemini key' -AsSecureString; $env:LLM_API_KEY = [System.Net.NetworkCredential]::new('', $s).Password
+mkdir results -Force
+
+# local preflight (no KUMA credits): three inputs in one Java session
+$env:PREFLIGHT_INPUTS = '["What problem does the Decorator pattern solve?", "Make me a study plan", "My exam is on December 20 and I can study 2 hours a day"]'
+docker run --rm -e PREFLIGHT_INPUTS -e LLM_PROVIDER -e LLM_API_KEY -e LLM_MODEL -e LLM_FALLBACK_MODELS --mount "type=bind,source=$($PWD.Path)/results,target=/results" java-agent-eval:course python preflight.py
+
+# one official KUMA Case per run (uses KUMA credits)
+$k = Read-Host 'KUMA API key' -AsSecureString; $env:KUMA_API_KEY = [System.Net.NetworkCredential]::new('', $k).Password
+docker run --rm -e KUMA_API_KEY -e LLM_PROVIDER -e LLM_API_KEY -e LLM_MODEL -e LLM_FALLBACK_MODELS --mount "type=bind,source=$($PWD.Path)/results,target=/results" java-agent-eval:course
+Remove-Item Env:KUMA_API_KEY, Env:LLM_API_KEY
+```
+
+The agent profile KUMA uses is [kuma/requirement.md](kuma/requirement.md) (Strategy Group CAND-016 Tutoring, version 1). Keys are only typed into the terminal; they are never stored in files, Git or the report.
+
 ## Stage 2 — Implementation
 
 ### Prerequisites
