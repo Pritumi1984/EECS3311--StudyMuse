@@ -200,6 +200,7 @@ src/main/java/com/studymuse/
   progress/        ProgressTracker (Observer subject), ProgressObserver, ProgressEvent, ProgressStats
   tools/           StudyTool, ToolRegistry, ToolResult and the 7 agent tools
   grading/         GradingStrategy (Strategy), MultipleChoiceGrader, ShortAnswerGrader
+  eval/            EvalMain (--eval-session for KUMA), EvalTelemetry, EvalTrace (OTel spans)
   agent/           AgentPlanner (agent loop), MemoryManager, PromptBuilder (Builder), ResponseParser,
                    StructuredLLMCall, AgentAction, AgentResponse
   llm/             LLMProvider (Strategy), Gemini/Claude adapters, Mock, Retry/Logging decorators, factory
@@ -212,7 +213,4 @@ src/main/java/com/studymuse/
 sample-data/       safe example study notes for trying the app
 ```
 
-## Stage 3 — Testing
-
-*Coming later.*
 
