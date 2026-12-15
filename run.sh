@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compiles StudyMuse with the JDK (17+) and runs it.
+# Builds StudyMuse with Maven (JDK 17+ and Maven needed) and runs it.
 #   ./run.sh        -> GUI
 #   ./run.sh cli    -> interactive command line
 # On first run it downloads Apache PDFBox into lib/ for PDF uploads (optional; .txt/.md work without it).
@@ -18,6 +18,5 @@ if [ ! -f "$PDFBOX_JAR" ]; then
     mv "$PDFBOX_JAR.part" "$PDFBOX_JAR"
   fi
 fi
-rm -rf out && mkdir -p out
-javac --release 17 -encoding UTF-8 -d out $(find src/main/java -name "*.java")
-java -cp "out:lib/*" com.studymuse.Main "$@"
+mvn -q -DskipTests package
+java -cp "target/my-agent.jar:lib/*" com.studymuse.Main "$@"

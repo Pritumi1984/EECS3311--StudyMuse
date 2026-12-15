@@ -40,6 +40,7 @@ import com.studymuse.ui.StudyCLI;
 
 import java.util.Arrays;
 import java.util.Map;
+import java.nio.file.Path;
 
 /** Entry point: wires the layers together, then starts the CLI ("cli") or the GUI (default). */
 public final class Main {
@@ -48,16 +49,23 @@ public final class Main {
     }
 
     public static StudyAgentController buildController() {
-        AppConfig config = AppConfig.getInstance();
+        return buildController(AppConfig.getInstance(), null);
+    }
+
+    public static StudyAgentController buildEvalController(Path dataDir) {
+        return buildController(AppConfig.loadEnvironmentOnly(), dataDir);
+    }
+
+    private static StudyAgentController buildController(AppConfig config, Path dataDirOverride) {
         LLMProviderFactory factory = new LLMProviderFactory();
         LLMProvider provider = factory.create(config);
         if (factory.getWarning() != null) {
-            System.out.println(factory.getWarning());
+            System.err.println(factory.getWarning());
         }
         LLMClient llm = new LLMClient(provider);
         ProgressTracker tracker = new ProgressTracker();
 
-        CourseRepository repository = new JsonCourseRepository(config.getDataDir());
+        CourseRepository repository = new JsonCourseRepository(dataDirOverride == null ? config.getDataDir() : dataDirOverride);
         SearchIndex index = new SearchIndex();
         MaterialService materials = new MaterialService(new DocumentReaderFactory(), new TextChunker(), index, repository);
         materials.rebuildIndex();
@@ -89,6 +97,10 @@ public final class Main {
     }
 
     public static void main(String[] args) {
+        if (args.length > 0 && args[0].equals("--eval-session")) {
+            com.studymuse.eval.EvalMain.main(args);
+            return;
+        }
         StudyAgentController controller = buildController();
         if (args.length > 0 && args[0].equalsIgnoreCase("cli")) {
             int code = new StudyCLI(controller).run(Arrays.copyOfRange(args, 1, args.length));

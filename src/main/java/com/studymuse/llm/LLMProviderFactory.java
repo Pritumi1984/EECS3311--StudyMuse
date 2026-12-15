@@ -26,7 +26,7 @@ public final class LLMProviderFactory {
         if ("mock".equals(name)) {
             base = new MockLLMProvider();
         } else if (key == null) {
-            warning = "No LLM_API_KEY in .env - running in offline MOCK mode (answers are placeholders).";
+            warning = "No LLM_API_KEY configured - running in offline MOCK mode (answers are placeholders).";
             base = new MockLLMProvider();
         } else if ("gemini".equals(name)) {
             // primary model first, then the fallback models (LLM_FALLBACK_MODELS) for when it is busy
@@ -40,7 +40,8 @@ public final class LLMProviderFactory {
             }
             List<LLMProvider> chain = new ArrayList<>();
             for (String m : models) {
-                chain.add(new RetryingProvider(new GeminiProvider(key, m, thinking), 1, 1500));
+                chain.add(new RetryingProvider(new GeminiProvider(key, m, thinking),
+                        com.studymuse.eval.EvalTelemetry.isActive() ? 0 : 1, 1500));
             }
             return new LoggingProvider(new FallbackProvider(chain), Paths.get("logs", "llm-calls.log"));
         } else if ("claude".equals(name) || "anthropic".equals(name)) {
@@ -48,7 +49,8 @@ public final class LLMProviderFactory {
         } else {
             throw new IllegalArgumentException("Unknown LLM_PROVIDER '" + name + "'. Use gemini, claude or mock.");
         }
-        return new LoggingProvider(new RetryingProvider(base, 2, 1500), Paths.get("logs", "llm-calls.log"));
+        return new LoggingProvider(new RetryingProvider(base,
+                com.studymuse.eval.EvalTelemetry.isActive() ? 0 : 2, 1500), Paths.get("logs", "llm-calls.log"));
     }
 
     /** A message for the user when the factory had to fall back to mock mode, otherwise null. */

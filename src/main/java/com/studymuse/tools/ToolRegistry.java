@@ -46,7 +46,7 @@ public class ToolRegistry {
             return ToolResult.fail("Invalid arguments for " + name + ". Expected: " + tool.getParameters());
         }
         try {
-            return tool.execute(args);
+            return com.studymuse.eval.EvalTelemetry.toolCall(name, args, () -> tool.execute(args));
         } catch (StudyException | IllegalArgumentException e) {
             return ToolResult.fail(e.getMessage());
         } catch (RuntimeException e) {

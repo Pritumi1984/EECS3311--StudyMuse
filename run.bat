@@ -1,5 +1,5 @@
 @echo off
-REM Compiles StudyMuse with the JDK (17+) and runs it.
+REM Builds StudyMuse with the Maven Wrapper (JDK 17+ needed, Maven is downloaded automatically) and runs it.
 REM   run.bat        -> GUI
 REM   run.bat cli    -> interactive command line
 REM On first run it downloads Apache PDFBox into lib\ for PDF uploads (optional; .txt/.md work without it).
@@ -17,10 +17,6 @@ if not exist "%PDFBOX_JAR%" (
     move /y "%PDFBOX_JAR%.part" "%PDFBOX_JAR%" > nul
   )
 )
-if exist out rmdir /s /q out
-mkdir out
-dir /s /b src\main\java\*.java > sources.txt
-javac --release 17 -encoding UTF-8 -d out @sources.txt
+call mvnw.cmd -q -DskipTests package
 if errorlevel 1 exit /b 1
-del sources.txt
-java -cp "out;lib\*" com.studymuse.Main %*
+java -cp "target\my-agent.jar;lib\*" com.studymuse.Main %*

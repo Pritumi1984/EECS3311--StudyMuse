@@ -13,7 +13,8 @@ public class LLMClient {
     }
 
     public String complete(Prompt prompt) {
-        LLMResponse r = provider.send(prompt);
+        LLMResponse r = com.studymuse.eval.EvalTelemetry.modelCall(provider.getName(), prompt,
+                () -> provider.send(prompt));
         if (r.text() == null || r.text().isBlank()) {
             throw new LLMException("The LLM returned an empty answer.", false);
         }

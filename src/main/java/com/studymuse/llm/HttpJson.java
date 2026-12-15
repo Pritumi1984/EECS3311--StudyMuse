@@ -22,7 +22,8 @@ final class HttpJson {
 
     static Map<String, Object> post(String url, Map<String, String> headers, Object body, String vendor) {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(url))
-                .timeout(Duration.ofSeconds(90))
+                .timeout(Duration.ofSeconds(com.studymuse.eval.EvalTelemetry.isActive()
+                        ? com.studymuse.eval.EvalTelemetry.requestTimeoutSeconds() : 90))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(Json.compact(body)));
         headers.forEach(b::header);

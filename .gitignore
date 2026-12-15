@@ -24,3 +24,10 @@ Thumbs.db
 # Test build output
 out-test/
 test-sources.txt
+
+# Maven build output and KUMA evaluation files that must not be committed
+target/
+kuma/my-agent.jar
+kuma/results/
+kuma/results.zip
+KUMA-Java/

@@ -26,8 +26,12 @@ public final class AppConfig {
     private final boolean envFileFound;
 
     private AppConfig(Path envFile) {
+        this(envFile, false);
+    }
+
+    private AppConfig(Path envFile, boolean environmentOnly) {
         boolean found = false;
-        if (Files.isRegularFile(envFile)) {
+        if (!environmentOnly && Files.isRegularFile(envFile)) {
             found = true;
             try {
                 List<String> lines = Files.readAllLines(envFile, StandardCharsets.UTF_8);
@@ -63,6 +67,12 @@ public final class AppConfig {
     /** Test hook: load the configuration from a specific file instead of ./.env. */
     public static synchronized AppConfig loadFrom(Path envFile) {
         instance = new AppConfig(envFile);
+        return instance;
+    }
+
+    /** Loads process environment only, for isolated evaluation sessions. */
+    public static synchronized AppConfig loadEnvironmentOnly() {
+        instance = new AppConfig(Paths.get(".env"), true);
         return instance;
     }
 
