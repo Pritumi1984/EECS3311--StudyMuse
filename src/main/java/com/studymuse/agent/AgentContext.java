@@ -6,7 +6,7 @@ import java.util.List;
 /** Working state of one agent run: the request and the steps taken so far. */
 public class AgentContext {
 
-    private static final int RESULT_CHARS = 1500;
+    private static final int RESULT_CHARS = 6000;
 
     private final String courseId;
     private final String request;
