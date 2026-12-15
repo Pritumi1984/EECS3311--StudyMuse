@@ -20,3 +20,7 @@ lib/*.part
 *.iml
 .DS_Store
 Thumbs.db
+
+# Test build output
+out-test/
+test-sources.txt
