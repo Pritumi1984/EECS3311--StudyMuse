@@ -4,6 +4,14 @@ StudyMuse is a Java desktop study assistant: a student uploads course materials,
 
 **Author:** Pritumi Patel (Student # 220113734)
 
+> ## 🧪 Stage 3 — Testing and agent validation (for graders)
+>
+> 📄 **Report:** [stage3-report.pdf](stage3-report.pdf) · 🧾 **KUMA evidence (10 official Cases + retests):** [kuma/evidence](kuma/evidence) · 🤖 **Agent profile:** [kuma/requirement.md](kuma/requirement.md)
+>
+> - **Automated tests:** 84 JUnit tests in [src/test/java](src/test/java), run with `mvnw.cmd test`
+> - **KUMA:** evaluation entry point `java -jar my-agent.jar --eval-session` ([EvalMain](src/main/java/com/studymuse/eval/EvalMain.java)), Strategy Group CAND-016 Tutoring v1, 10 official Cases (4 pass, 5 issue, 1 insufficient evidence), fixes retested
+> - **Demo video:** the Stage 2 video below shows the agent running in the GUI and CLI
+
 > ## 🎥 Stage 2 demo video (for graders)
 >
 > **▶ [Watch the demo video on YouTube](https://youtu.be/52UNcdiYzyU)** (public, about 25 minutes, no sign-in needed)
@@ -26,16 +34,6 @@ StudyMuse is a Java desktop study assistant: a student uploads course materials,
 | F10 | Personalized study plan | [11:32](https://youtu.be/52UNcdiYzyU?t=692s) | [23:19](https://youtu.be/52UNcdiYzyU?t=1399s) |
 | F11 | Progress dashboard | [12:58](https://youtu.be/52UNcdiYzyU?t=778s) | [24:04](https://youtu.be/52UNcdiYzyU?t=1444s) |
 | F12 | Agent chat (multi-step tools + memory) | [14:00](https://youtu.be/52UNcdiYzyU?t=840s) | [18:08](https://youtu.be/52UNcdiYzyU?t=1088s), [24:17](https://youtu.be/52UNcdiYzyU?t=1457s) |
-
-## Stage 1 — Design (submitted)
-
-* [Stage 1 Design Report (PDF)](StudyMuse_Stage1_Report_FINAL.pdf)
-* [diagrams](StudyMuse_UMLet_diagrams) — all UML diagrams drawn in UMLet: `.uxf` source files plus full-size `.png` images
-
-  * CD-1 to CD-4: class diagrams
-  * UC-1: use-case diagram
-  * SD-01 to SD-09: sequence diagrams
-
 
 ## Stage 3 — Testing and agent validation
 
@@ -73,6 +71,16 @@ Remove-Item Env:KUMA_API_KEY, Env:LLM_API_KEY
 ```
 
 The agent profile KUMA uses is [kuma/requirement.md](kuma/requirement.md) (Strategy Group CAND-016 Tutoring, version 1). Keys are only typed into the terminal; they are never stored in files, Git or the report.
+
+## Stage 1 — Design (submitted)
+
+* [Stage 1 Design Report (PDF)](StudyMuse_Stage1_Report_FINAL.pdf)
+* [diagrams](StudyMuse_UMLet_diagrams) — all UML diagrams drawn in UMLet: `.uxf` source files plus full-size `.png` images
+
+  * CD-1 to CD-4: class diagrams
+  * UC-1: use-case diagram
+  * SD-01 to SD-09: sequence diagrams
+
 
 ## Stage 2 — Implementation
 
