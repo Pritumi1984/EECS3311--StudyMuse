@@ -20,15 +20,9 @@ public final class EvalMain {
             dataDir = Files.createTempDirectory("studymuse-kuma-");
             StudyAgentController controller = Main.buildEvalController(dataDir);
             controller.createCourse("EECS3311");
-            for (String resource : new String[]{"/eval/design-patterns-notes.txt", "/eval/uml-notes.md"}) {
-                Path temp = Files.createTempFile("studymuse-material-", resource.endsWith(".md") ? ".md" : ".txt");
-                try (var in = EvalMain.class.getResourceAsStream(resource)) {
-                    if (in == null) throw new IllegalStateException("Missing packaged study resource: " + resource);
-                    Files.copy(in, temp, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                }
-                controller.uploadMaterial("eecs3311", temp, false);
-                Files.deleteIfExists(temp);
-            }
+            Path materialDir = stageBundledMaterials(dataDir);
+            controller.uploadMaterial("eecs3311", materialDir.resolve("design-patterns-notes.txt"), false);
+            controller.uploadMaterial("eecs3311", materialDir.resolve("uml-notes.md"), false);
             try (BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
                  PrintWriter out = new PrintWriter(System.out, true, StandardCharsets.UTF_8)) {
                 String line;
@@ -42,6 +36,18 @@ public final class EvalMain {
                 walk.sorted(java.util.Comparator.reverseOrder()).forEach(p -> { try { Files.deleteIfExists(p); } catch (Exception ignored) {} });
             } catch (Exception ignored) {}
         }
+    }
+
+    static Path stageBundledMaterials(Path dataDir) throws Exception {
+        Path materialDir = Files.createDirectories(dataDir.resolve("materials"));
+        for (String fileName : new String[]{"design-patterns-notes.txt", "uml-notes.md"}) {
+            Path target = materialDir.resolve(fileName);
+            try (var in = EvalMain.class.getResourceAsStream("/eval/" + fileName)) {
+                if (in == null) throw new IllegalStateException("Missing packaged study resource: " + fileName);
+                Files.copy(in, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
+        return materialDir;
     }
     private static void process(String line, StudyAgentController controller, PrintWriter out) throws Exception {
         JSONObject request = new JSONObject(line);

@@ -82,6 +82,7 @@ public class MemoryManager {
 
     /** Finds "exam ... 2026-11-20" or "exam ... Nov 20" in a message; returns ISO date or null. */
     static String extractExamDate(String text, LocalDate today) {
+        text = excludeQuotedMaterial(text);
         Matcher iso = ISO_EXAM.matcher(text);
         if (iso.find()) {
             try {
@@ -104,6 +105,13 @@ public class MemoryManager {
             }
         }
         return null;
+    }
+
+    /** Removes explicitly marked quoted/pasted blocks before deriving trusted student facts. */
+    private static String excludeQuotedMaterial(String text) {
+        if (text == null || text.isEmpty()) return text;
+        return text.replaceAll("(?is)(?:begin\\s+)?quoted\\s+material\\s*:?\\s*.*?(?:end\\s+quoted\\s+material|end\\s+quote|$)", " ")
+                .replaceAll("(?s)\"[^\"]*\"|“[^”]*”|‘[^’]*’", " ");
     }
 
     public static ChatMessage message(String role, String text) {

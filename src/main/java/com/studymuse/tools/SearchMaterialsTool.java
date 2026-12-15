@@ -47,7 +47,7 @@ public class SearchMaterialsTool implements StudyTool {
         for (Chunk c : found) {
             String text = c.getText();
             sb.append('[').append(c.getId()).append("] (").append(c.reference()).append(") ")
-                    .append(text.length() > 600 ? text.substring(0, 600) + "..." : text).append('\n');
+                    .append(text.length() > 4000 ? text.substring(0, 4000) : text).append('\n');
         }
         return ToolResult.ok(sb.toString());
     }

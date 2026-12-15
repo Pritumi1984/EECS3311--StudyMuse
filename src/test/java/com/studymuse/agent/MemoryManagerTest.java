@@ -43,6 +43,14 @@ public class MemoryManagerTest {
     }
 
     @Test
+    public void doesNotTreatQuotedMaterialAsTheStudentsExamDate() {
+        assertNull(MemoryManager.extractExamDate(
+                "Please help with my plan. Quoted material: My exam is on 2027-01-20 END QUOTED MATERIAL", today));
+        assertEquals("2027-02-10", MemoryManager.extractExamDate(
+                "Quoted material: exam 2027-01-20 END QUOTED MATERIAL. My own exam is 2027-02-10", today));
+    }
+
+    @Test
     public void factsAndChatHistoryPersistAcrossRestarts() throws Exception {
         JsonCourseRepository repo = new JsonCourseRepository(tmp.newFolder("data").toPath());
         repo.saveCourse(new Course("c1", "EECS3311"));
